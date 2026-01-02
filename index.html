@@ -1,0 +1,1463 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MH Mart — Upgraded (with Product Detail)</title>
+  <style>
+    :root {
+      --accent: #0b72ff;
+      --muted: #f3f4f6;
+      --card-width: 200px;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial;
+      margin: 0;
+      background: #fff;
+      color: #111;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+
+    }
+
+    header {
+      background: #000;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      margin: 0;
+      color: #fff;
+    }
+
+    .categories {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: #f9f9f9;
+      padding: 10px;
+    }
+
+    .categories button {
+      background: transparent;
+      border: none;
+      color: #000;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .categories button.active {
+      background: var(--accent);
+      color: #fff !important;
+    }
+
+
+    .categories button:hover {
+      color: var(--accent);
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3f3f3;
+      padding: 6px 12px;
+      border-radius: 20px;
+      max-width: 400px;
+      margin: 10px auto;
+    }
+
+    .search-bar input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      background: transparent;
+    }
+
+    .search-bar span {
+      color: #555;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding: 8px;
+    }
+
+    .slider-row::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .slider-row::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 4px;
+    }
+
+    .card {
+      min-width: var(--card-width);
+      width: var(--card-width);
+      border: 1px solid #eee;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform .2s;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .product-title {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.1;
+    }
+
+    /* description box fixed height with clamp & word-wrapping at spaces only */
+    .product-desc {
+      font-size: 13px;
+      color: #555;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 48px;
+      white-space: normal;
+    }
+
+    .price {
+      font-weight: 700;
+      color: green;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background .2s;
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      background: #094ecc;
+    }
+
+    .cart-btn {
+      position: relative;
+    }
+
+    .badge {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      background: red;
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: none;
+      justify-content: flex-end;
+      z-index: 1000;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer .panel {
+      width: 420px;
+      background: #fff;
+      padding: 20px;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, .12);
+      overflow: auto;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border-bottom: 1px solid #f0f0f0;
+      padding: 10px 0;
+      justify-content: space-between;
+    }
+
+    .qty-box {
+      min-width: 40px;
+      text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 4px 6px;
+      background: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+
+
+    /* Slider */
+    .slider {
+      position: relative;
+      width: 100%;
+      height: 350px;
+      overflow: hidden;
+      margin-top: 0
+    }
+
+    .slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      transition: opacity 1s ease-in-out
+    }
+
+    .slide.active {
+      opacity: 1
+    }
+
+    /* Product Detail Page (full page) */
+    .product-page {
+      display: none;
+      padding: 20px;
+      max-width: 1100px;
+      margin: 24px auto;
+    }
+
+    .product-page.active {
+      display: block;
+    }
+
+    .product-page .top {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .product-page .image-wrap {
+      flex: 1 1 420px;
+      max-width: 520px;
+    }
+
+    .product-page .image-wrap img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .product-page .meta {
+      flex: 1 1 320px;
+      max-width: 520px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      transition: background .2s;
+    }
+
+    .back-btn:hover {
+      background-color: #094ecc;
+    }
+
+    .price-large {
+      font-size: 20px;
+      color: green;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 12px;
+    }
+
+    .share-icons {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .share-icons a {
+      text-decoration: none;
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      color: #333;
+      font-size: 14px;
+    }
+
+    @media (max-width:900px) {
+      .product-page .top {
+        flex-direction: column;
+      }
+
+      .product-page .meta {
+        max-width: 100%;
+      }
+    }
+
+    footer {
+      padding: 20px;
+      text-align: center;
+      color: #666;
+      margin-top: 40px;
+    }
+
+    /* 🔍 Fullscreen Image Viewer */
+    #fullscreen-viewer {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      justify-content: center;
+      align-items: center;
+    }
+
+    #fullscreen-viewer img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 10px;
+    }
+
+    #close-fullscreen {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      font-size: 28px;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* 📱 Responsive layout for mobile */
+    @media (max-width: 600px) {
+      .detail-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .detail-img {
+        width: 100%;
+        height: auto;
+      }
+
+      .detail-info {
+        width: 100%;
+      }
+    }
+
+    /* 🖱 Zoom transition */
+    #fullscreen-viewer img {
+      transition: transform 0.3s ease;
+      cursor: grab;
+    }
+
+    #fullscreen-viewer img:active {
+      cursor: grabbing;
+    }
+
+    .section-line {
+      border: none;
+      height: 3px;
+      /* ← yahan 1px se 2px */
+      background: #000000;
+      /* thori dark grey */
+      margin: 10px 0;
+    }
+
+    /* ✅ Order success animation */
+    @keyframes pop {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      60% {
+        transform: scale(1.2);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+
+    /* ✅ Fullscreen success image */
+    .success-full-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      /* image poori dikhe */
+      animation: pop 0.6s ease-out;
+    }
+
+    /* agar bilkul cover chahiye (cut ho sakta hai) to:
+object-fit: cover;
+*/
+  </style>
+</head>
+
+
+<body>
+  <header>
+    <div class="brand">
+      <h1>MH Mart</h1>
+    </div>
+    <div>
+      <button id="pay-online" class="btn" style="background:#28a745;">Pay Online</button>
+      <button id="view-cart" class="btn cart-btn">View Cart <span id="cart-count" class="badge">0</span></button>
+    </div>
+    </div>
+  </header>
+
+  <!-- ✅  slider images################################################# -->
+
+  <div class="slider-container" style="position:relative; width:100%; height:400px; overflow:hidden;">
+    <div class="slider" id="slider" style="position:relative; width:100%; height:100%;">
+
+      <img src="assets/slider/1.png" class="slide active" style="width:100%; height:100%; object-fit:cover;">
+
+      <img src="assets/slider/2.png" class="slide active" style="width:100%; height:100%; object-fit:cover;">
+
+
+    </div>
+
+    <button id="prev-slide" style="
+      position:absolute;
+      top:0;
+      left:0;
+      height:100%;
+      width:50px;
+      background:rgba(0, 0, 0, 0.089);
+      color:silver;
+      border:none;
+      font-size:30px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:10;">&#10094;</button>
+
+    <button id="next-slide" style="
+      position:absolute;
+      top:0;
+      right:0;
+      height:100%;
+      width:50px;
+      background:rgba(0, 0, 0, 0.089);
+      color:silver;
+      border:none;
+      font-size:30px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:10;">&#10095;</button>
+  </div>
+
+  <hr class="section-line">
+
+  <!-- ✅ Categories -->
+  <div class="categories">
+    <button class="active" onclick="filterCategory('all')">Home</button>
+    <!--<button onclick="filterCategory('men')">Men</button>
+    <button onclick="filterCategory('women')">Women</button>
+    <button onclick="filterCategory('kids')">Kids</button>
+    <button onclick="filterCategory('beauty')">Beauty</button>
+    <button onclick="filterCategory('electronics')">Electronics</button>
+    <button onclick="filterCategory('fashion')">Fashion</button>-->
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <span>🔍</span>
+    <input type="text" id="search" placeholder="Search products..." oninput="searchProducts()" />
+  </div>
+
+  <!-- Main product list (hidden when detail shown) -->
+  <main class="container" id="main-list">
+    <section>
+      <!-- Top bar: title left, social icons right -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <h2 style="margin:0;">Products</h2>
+
+        <!-- Right social icons -->
+        <div style="display:flex; gap:10px;">
+          <a href="https://web.facebook.com/profile.php?id=61584968867273" target="_blank">
+            <img src="assets/icons/facebookicon.jpg" alt="Facebook" style="width:28px; height:28px;">
+          </a>
+          <a href="https://www.instagram.com/info.mahii/" target="_blank">
+            <img src="assets/icons/instagramicon.jpg" alt="Instagram" style="width:28px; height:28px;">
+          </a>
+        </div>
+      </div>
+
+      <!-- Product grid -->
+      <div id="product-rows"></div>
+    </section>
+  </main>
+
+  <!-- Full product detail page (replaces main-list when active) -->
+  <main class="product-page" id="product-page">
+    <button class="back-btn" id="back-from-detail">←</button>
+
+    <div class="top">
+      <div class="image-wrap">
+        <img id="detail-img" src="" alt="product image">
+      </div>
+
+      <div class="meta">
+        <h2 id="detail-title"></h2>
+        <div class="price-large" id="detail-price"></div>
+        <div class="product-desc" id="detail-desc"></div>
+
+        <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="qty-controls">
+            <button class="btn" id="qty-decr">−</button>
+            <div class="qty-box" id="detail-qty">1</div>
+            <button class="btn" id="qty-incr">+</button>
+          </div>
+
+          <button class="btn" id="detail-add-to-cart">Add to Cart</button>
+
+          <div class="share-icons" style="margin-left:auto;">
+            <a id="share-fb" target="_blank" rel="noopener">Facebook</a>
+            <a id="share-insta" target="_blank" rel="noopener">Instagram</a>
+            <a id="share-wa" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Fullscreen Image Viewer -->
+    <div id="fullscreen-viewer">
+      <span id="close-fullscreen">✖</span>
+      <img id="fullscreen-img" src="">
+    </div>
+
+  </main>
+
+  <a href="https://wa.me/923176050607" target="_blank" id="whatsapp-btn" title="Chat on WhatsApp" style="
+     position: fixed;
+     bottom: 20px;
+     right: 20px;
+     width: 50px;
+     height: 50px;
+     background: #25D366;
+     border-radius: 50%;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+     z-index: 9999;
+     cursor: pointer;
+     transition: transform 0.2s, box-shadow 0.2s;
+   " onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 18px rgba(0,0,0,0.5)'"
+    onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 3px 8px rgba(0,0,0,0.3)'">
+    <img src="assets/icons/whatappicon.jpg" alt="WhatsApp" style="width:36px; height:36px;">
+  </a>
+
+
+  <!-- ✅ Order Success Overlay -->
+  <div id="order-success" style="
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+  z-index:10000;
+  align-items:center;
+  justify-content:center;">
+  <img src="assets/icons/1.png" class="success-full-img">
+
+  
+  </div>
+
+  <audio id="success-sound" src="assets/sound/1.mp3"></audio>
+
+
+
+  <!-- Privacy Policy Page -->
+  <!-- Privacy Policy Page -->
+  <main class="product-page" id="privacy-page" style="display:none; padding:20px; max-width:800px; margin:auto;">
+    <button class="back-btn" onclick="closePage('privacy')">✕</button>
+    <h2>Privacy Policy</h2>
+
+    <p>Welcome to <strong>MH Mart</strong>, an online shopping platform where users can easily browse and place
+      orders for products.</p>
+
+    <p>We respect your privacy and are committed to keeping your information safe. When you place an order on our
+      website, we collect the following details through our checkout form:</p>
+
+    <ul>
+      <li>Full Name</li>
+      <li>Father Name</li>
+      <li>Phone Number</li>
+      <li>Country</li>
+      <li>City</li>
+      <li>Address</li>
+      <li>Payment Method (Cash on Delivery, JazzCash, Easypaisa, or Bank Transfer)</li>
+    </ul>
+
+    <p>We also store information about your <strong>selected products</strong>, including their <strong>names, prices,
+        and quantities</strong>, as well as the <strong>delivery fee</strong>. These are automatically added to show you
+      the complete amount to be paid:</p>
+
+    <ul>
+      <li>Subtotal: PKR ...</li>
+      <li>Delivery: PKR ...</li>
+      <li>Total: PKR ...</li>
+    </ul>
+
+    <p>This total represents the <strong>final amount</strong> you must pay upon delivery or through your chosen payment
+      method.</p>
+
+    <p>All data is securely stored in our internal system (Google Sheets via Apps Script) and is used
+      <strong>only</strong> for processing your order and contacting you for delivery or payment confirmation.
+    </p>
+
+    <p>We do <strong>not</strong> share, sell, or misuse any of your information. It is used strictly to fulfill your
+      order and provide better service.</p>
+
+    <p>If you choose “JazzCash”, “Easypaisa”, or “Bank Transfer”, you can make your payment by scanning our <strong>QR
+        Code</strong> from the <strong>Pay Online</strong> button on the homepage. Please send a <strong>screenshot of
+        your payment</strong> as proof for verification.</p>
+
+    <p>You can contact us anytime through our <strong>WhatsApp, Facebook, or Instagram</strong> links provided on the
+      website.</p>
+
+    <p>Thank you for shopping with <strong>MH Mart</strong>.</p>
+  </main>
+
+
+  <!-- About Us Page -->
+  <main class="product-page" id="about-page" style="display:none; padding:20px; max-width:800px; margin:auto;">
+    <button class="back-btn" onclick="closePage('about')">✕</button>
+    <h2>About Us</h2>
+
+    <p>Welcome to <strong>MH Mart</strong> — your trusted online shopping destination!</p>
+
+    <p><strong>MHMart</strong> is a newly launched online store created to make shopping simple, safe, and fast
+      for everyone in Pakistan.
+      Our goal is to provide customers with high-quality products at affordable prices — all from the comfort of their
+      homes.</p>
+
+    <p>Here, users can easily browse through products, add them to the cart, and place orders using our easy checkout
+      form.
+      We currently support multiple payment options, including <strong>Cash on Delivery</strong>,
+      <strong>JazzCash</strong>, <strong>Easypaisa</strong>, and <strong>Bank Transfer</strong>.
+    </p>
+
+    <p>Once your order is placed, our team will contact you directly via phone or WhatsApp to confirm the delivery and
+      ensure a smooth shopping experience.</p>
+
+    <p>We are continuously adding more products and improving our website to give you the best possible experience.
+      Thank you for supporting <strong>MH Mart</strong> — we’re excited to serve you!</p>
+
+    <p>Stay connected with us on <a href="https://web.facebook.com/profile.php?id=61584968867273"
+        target="_blank">Facebook</a>,
+      <a href="https://www.instagram.com/info.mahii/" target="_blank">Instagram</a>, and
+      <a href="https://wa.me/923176050607" target="_blank">WhatsApp</a> for updates, offers, and new arrivals.
+    </p>
+  </main>
+
+
+  <!-- Contact Page -->
+
+  <!-- Contact Page -->
+  <main class="product-page" id="contact-page" style="display:none; padding:20px; max-width:800px; margin:auto;">
+    <!-- Back Button -->
+    <button class="back-btn" onclick="closePage('contact')">✕</button>
+
+    <h2>Contact Us</h2>
+    <p>If you have any questions, suggestions, or feedback, feel free to reach out to us:</p>
+
+    <ul>
+      <li>Email: <a href="mailto:info.mahiiofficial@gmail.com">info.mahiiofficial@gmail.com</a></li>
+    </ul>
+
+    <h3>Connect with us on Social Media:</h3>
+    <ul>
+      <li>WhatsApp: <a href="https://wa.me/3176050607" target="_blank">Chat on WhatsApp</a></li>
+      <li>Instagram: <a href="https://www.instagram.com/info.mahii/" target="_blank">Follow on Instagram</a></li>
+      <li>Facebook: <a href="https://web.facebook.com/profile.php?id=61584968867273" target="_blank">Follow on
+          Facebook</a></li>
+    </ul>
+
+    <p>We aim to respond to all inquiries within 24 hours.</p>
+    <p>Contact Time: 9:30 AM – 9:30 PM</p>
+  </main>
+
+  <!-- Pay Online Page (hidden by default) -->
+  <main class="product-page" id="pay-online-page" style="display:none; padding:20px; max-width:800px; margin:auto;">
+    <button class="back-btn" id="back-from-pay">←</button>
+    <h2>Pay Online</h2>
+    <p>Hye friends 😊! ape sy request hy ky paisay send karny sy paly hum sy rabta kar ly ya screenshot humarAy WhatsApp
+      number per send kar dy taky ape ky paisay mafooz rahy. THANK YOU 🤗</p>
+
+    <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:20px;">
+      <div style="text-align:center;">
+        <img src="assets/icons/bank.jpg" alt="Payment 1"
+          style="width:200px;height:200px;object-fit:cover;border-radius:8px;">
+        <div>Jazz Cash QR Code</div>
+      </div>
+
+      <div style="text-align:center;">
+        <img src="assets/icons/jazz cash.jpg" alt="Payment 2"
+          style="width:200px;height:200px;object-fit:cover;border-radius:8px;">
+        <div>Easy Paisa QR Code</div>
+      </div>
+
+      <div style="text-align:center;">
+        <img src="assets/icons/easy paisa.jpg" alt="Payment 3"
+          style="width:200px;height:200px;object-fit:cover;border-radius:8px;">
+        <div>Mcb Bank QR Code</div>
+      </div>
+
+    </div>
+  </main>
+  <!-- Cart Drawer -->
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div style="flex:1" onclick="closeDrawer()"></div>
+
+    <div class="panel" role="dialog" aria-label="Cart drawer" style="position:relative;">
+
+      <!-- 🔹 Close Button (Top Left) -->
+      <button onclick="closeDrawer()" style="position:absolute; top:10px; left:10px; background:#eee; border:none; 
+             padding:6px 10px; border-radius:8px; cursor:pointer; font-weight:600;">
+        ✖
+      </button>
+
+      <h3 style="margin-top:40px;">Your Cart</h3>
+      <div id="cart-items"></div>
+
+      <div style="margin-top:12px; font-weight:700">
+        <div>Subtotal: <span id="cart-subtotal">0</span></div>
+        <div>Delivery: <span id="cart-delivery">PKR.100</span></div>
+        <div><b>Total: PKR.<span id="cart-total">0</span></b></div>
+      </div>
+
+      <hr style="margin:12px 0">
+      <h4>Checkout</h4>
+
+      <form id="checkout-form">
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <input type="text" id="name" placeholder="Full Name" required />
+          <input type="text" id="father" placeholder="Father Name" required />
+          <input type="tel" id="phone" placeholder="Phone Number" required />
+          <input type="text" id="country" placeholder="Country" required />
+          <input type="text" id="city" placeholder="City" required />
+          <input type="text" id="address" placeholder="Address" required />
+          <select id="payment" required>
+            <option value="cod">Cash on Delivery</option>
+            <option value="easypaisa">Easy Paisa</option>
+            <option value="jazzcash">Jazz Cash</option>
+            <option value="bank">Bank Transfer</option>
+          </select>
+
+          <button class="btn" type="submit">Place Order</button>
+        </div>
+      </form>
+
+      <div id="order-msg" style="margin-top:12px; color:green; font-weight:600"></div>
+      <p>
+        <strong>Important / اہم:</strong> After placing your order, please send us a message on WhatsApp</a> so that we
+        can ensure your product reaches you smoothly.
+        <br>
+        آرڈر دینے کے بعد براہ کرم ہمیں واٹس ایپ پر پیغام بھیجیں</a>
+        تاکہ آپ کا پروڈکٹ آپ تک آسانی سے پہنچ سکے۔
+      </p>
+
+    </div>
+  </div>
+
+
+  <div id="toast" class="toast">Your cart is empty!</div>
+
+  <footer style="padding:20px; background:#f3f4f6; border-top:1px solid #ccc;">
+    <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <button class="btn menu-link" onclick="openPage('privacy')"
+        style="padding:6px 12px; border-radius:6px; border:none; background:#0b72ff; color:#fff; cursor:pointer;">Privacy
+        Policy</button>
+      <button class="btn menu-link" onclick="openPage('about')"
+        style="padding:6px 12px; border-radius:6px; border:none; background:#0b72ff; color:#fff; cursor:pointer;">About
+        Us</button>
+      <button class="btn menu-link" onclick="openPage('contact')"
+        style="padding:6px 12px; border-radius:6px; border:none; background:#0b72ff; color:#fff; cursor:pointer;">Contact</button>
+    </div>
+
+    <div style="text-align:center; width:100%;">
+      © MH Mart — All Rights Reserved
+    </div>
+  </footer>
+
+
+
+
+  <script>
+    // ---------- Products array (use your full list) ----------
+
+    function hideFooterButtons() {
+      document.querySelectorAll('footer .btn.menu-link').forEach(btn => {
+        btn.style.display = 'none';
+      });
+    }
+
+    function showFooterButtons() {
+      document.querySelectorAll('footer .btn.menu-link').forEach(btn => {
+        btn.style.display = '';
+      });
+    }
+
+
+    const products = [
+
+      // Men############################################## 
+
+      { id: 1, title: "Bluetooh", price: 1700, category: "men", img: "assets/products/1.jpg", desc: "TWS (True Wireless Stereo) Bluetooth Earbuds deliver high-quality stereo sound with deep bass and clear vocals. Features fast auto-pairing, stable Bluetooth connection, low latency, and a lightweight comfortable design. Ideal for music, calls, workouts, and daily use." },
+
+      // Women############################################
+
+
+      // Kid##############################################
+
+
+      // Beauty###########################################
+
+      // Elecronic########################################
+
+      // Fashion##########################################
+
+    ];
+
+    // ---------- Cart + State ----------
+    let cart = {}, currentCategory = 'all';
+    function fmt(n) { return "PKR." + Number(n).toLocaleString() }
+
+    // ---------- Render product rows in groups of 10 ----------
+    function renderRows(list = products) {
+      const container = document.getElementById('product-rows');
+      container.innerHTML = '';
+
+      const chunkSize = 10;
+      for (let i = 0; i < list.length; i += chunkSize) {
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+
+        list.slice(i, i + chunkSize).forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          // clicking the card opens full-page detail
+          card.onclick = () => openProductDetail(p.id);
+
+          card.innerHTML = `
+            <img src="${p.img}" alt="${escapeHtml(p.title)}">
+            <div class="product-title">${escapeHtml(p.title)}</div>
+            <div class="product-desc">${escapeHtml(p.desc)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+              <span class="price">${fmt(p.price)}</span>
+              <button class="btn" onclick="addToCartFromBtn(event, ${p.id})">Add to Cart</button>
+            </div>
+          `;
+          row.appendChild(card);
+        });
+
+        container.appendChild(row);
+      }
+    }
+
+    // helper: prevent card click when clicking Add to Cart inside card
+    function addToCartFromBtn(e, id) {
+      e.stopPropagation(); // don't trigger openProductDetail
+      const btn = e.currentTarget;
+      addToCart(id, btn);
+    }
+
+    // ---------- Add to cart ----------
+    function addToCart(id, btnRef) {
+      if (!cart[id]) cart[id] = { ...products.find(p => p.id === id), qty: 0 };
+      cart[id].qty++;
+      updateCartUI();
+      if (btnRef) {
+        const old = btnRef.innerText;
+        btnRef.innerText = '✔ Added';
+        setTimeout(() => btnRef.innerText = old, 1500);
+      }
+      showToast("Added to cart");
+    }
+
+    function fmt(num) {
+      return 'PKR.' + Math.round(num);
+
+    }
+
+    function updateCartUI() {
+      const count = Object.values(cart).reduce((a, b) => a + b.qty, 0);
+      document.getElementById('cart-count').innerText = count;
+      const items = document.getElementById('cart-items');
+      if (!items) return;
+      items.innerHTML = '';
+
+      let subtotal = 0;
+      Object.values(cart).forEach(it => {
+        subtotal += it.price * it.qty;
+        items.innerHTML += `
+        <div class="cart-item">
+          <div style="flex:1"><b>${escapeHtml(it.title)}</b><br>${fmt(it.price)} × ${it.qty}</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button onclick="changeQty(${it.id},-1)">−</button>
+            <div class="qty-box">${it.qty}</div>
+            <button onclick="changeQty(${it.id},1)">+</button>
+            <button onclick="removeItem(${it.id})">Remove</button>
+          </div>
+        </div>`;
+      });
+
+      // delivery##########################################
+      const delivery = 100;
+      const total = subtotal + delivery;
+
+      document.getElementById('cart-subtotal').innerText = fmt(subtotal);
+      document.getElementById('cart-delivery').innerText = fmt(delivery);
+      document.getElementById('cart-total').innerText = total;
+
+      // Store values for later use
+      window.lastSubtotal = subtotal;
+      window.lastDelivery = delivery;
+      window.lastTotal = total;
+
+      if (Object.keys(cart).length === 0) closeDrawer();
+    }
+    function changeQty(id, delta) { if (!cart[id]) return; cart[id].qty += delta; if (cart[id].qty < 1) delete cart[id]; updateCartUI(); }
+    function removeItem(id) { delete cart[id]; updateCartUI(); }
+
+    function openDrawer() { if (Object.keys(cart).length === 0) return showToast("Your cart is empty!"); document.getElementById('drawer').classList.add('open'); }
+    function closeDrawer() { document.getElementById('drawer').classList.remove('open'); }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    document.getElementById('view-cart').onclick = openDrawer;
+
+    // ---------- Product Detail (full-page) ----------
+    const detailPage = document.getElementById('product-page');
+    const mainList = document.getElementById('main-list');
+    const detailImg = document.getElementById('detail-img');
+    const detailTitle = document.getElementById('detail-title');
+    const detailDesc = document.getElementById('detail-desc');
+    const detailPrice = document.getElementById('detail-price');
+    const detailQty = document.getElementById('detail-qty');
+    const qtyIncr = document.getElementById('qty-incr');
+    const qtyDecr = document.getElementById('qty-decr');
+    const addToDetailBtn = document.getElementById('detail-add-to-cart');
+    const backFromDetail = document.getElementById('back-from-detail');
+    const shareFb = document.getElementById('share-fb');
+    const shareInsta = document.getElementById('share-insta');
+    const shareWa = document.getElementById('share-wa');
+
+    let currentDetailProduct = null;
+
+    function openProductDetail(id) {
+      hideFooterButtons();
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      currentDetailProduct = p;
+      // inject data
+      detailImg.src = p.img;
+      detailImg.alt = p.title;
+      detailTitle.textContent = p.title;
+      detailDesc.textContent = p.desc;
+      detailPrice.textContent = fmt(p.price);
+      detailQty.textContent = '1';
+
+      // share links (page url + title)
+      const pageUrl = encodeURIComponent(window.location.href + '#product=' + p.id);
+      const text = encodeURIComponent(p.title + ' - ' + fmt(p.price));
+      shareFb.href = `https://web.facebook.com/profile.php?id=61584968867273`;
+      // Instagram doesn't have a simple sharer URL for web, fallback to instagram homepage with url param
+      shareInsta.href = `https://www.instagram.com/info.mahii/`;
+      shareWa.href = `https://wa.me/?text=${text}%20${pageUrl}`;
+
+      // show detail page (hide main)
+      mainList.style.display = 'none';
+      detailPage.classList.add('active');
+
+      // scroll to top so user sees top of page
+
+    }
+
+    // ---------- Fullscreen Viewer with limits ----------
+    const fullscreenViewer = document.getElementById('fullscreen-viewer');
+    const fullscreenImg = document.getElementById('fullscreen-img');
+    const closeFullscreen = document.getElementById('close-fullscreen');
+
+    let zoomLevel = 1, translateX = 0, translateY = 0;
+    let isDragging = false, startX = 0, startY = 0;
+    let startDist = 0, lastX = 0, lastY = 0;
+    const maxZoom = 5;  // max zoom
+    const minZoom = 1;  // min zoom
+
+    // Open fullscreen
+    detailImg.addEventListener('click', () => {
+      fullscreenImg.src = detailImg.src;
+      fullscreenViewer.style.display = 'flex';
+      document.body.style.overflow = 'hidden'; // background freeze
+      zoomLevel = 1;
+      translateX = 0;
+      translateY = 0;
+      fullscreenImg.style.transform = `translate(0px, 0px) scale(1)`;
+      fullscreenImg.style.cursor = 'grab';
+    });
+
+    // Close fullscreen
+    function closeFullscreenViewer() {
+      fullscreenViewer.style.display = 'none';
+      document.body.style.overflow = ''; // restore scroll
+      zoomLevel = 1;
+      translateX = 0;
+      translateY = 0;
+      fullscreenImg.style.transform = `translate(0px, 0px) scale(1)`;
+    }
+    closeFullscreen.addEventListener('click', closeFullscreenViewer);
+    fullscreenViewer.addEventListener('click', e => {
+      if (e.target === fullscreenViewer) closeFullscreenViewer();
+    });
+
+    // Helper: limit movement so image doesn't go out of bounds
+    function limitTranslate() {
+      const rect = fullscreenImg.getBoundingClientRect();
+      const parentRect = fullscreenViewer.getBoundingClientRect();
+      const maxX = Math.max((rect.width - parentRect.width) / 2, 0);
+      const maxY = Math.max((rect.height - parentRect.height) / 2, 0);
+      translateX = Math.min(Math.max(translateX, -maxX), maxX);
+      translateY = Math.min(Math.max(translateY, -maxY), maxY);
+    }
+
+    // Mouse wheel zoom
+    fullscreenViewer.addEventListener('wheel', e => {
+      e.preventDefault();
+      const zoomStep = e.deltaY * -0.002;
+      zoomLevel = Math.min(Math.max(zoomLevel + zoomStep, minZoom), maxZoom);
+      limitTranslate();
+      fullscreenImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${zoomLevel})`;
+    });
+
+    // Desktop drag
+    fullscreenImg.addEventListener('mousedown', e => {
+      if (zoomLevel === 1) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+      fullscreenImg.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      limitTranslate();
+      fullscreenImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${zoomLevel})`;
+    });
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      fullscreenImg.style.cursor = 'grab';
+    });
+
+    // Mobile touch drag + pinch zoom
+    fullscreenImg.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        const dx = e.touches[0].pageX - e.touches[1].pageX;
+        const dy = e.touches[0].pageY - e.touches[1].pageY;
+        startDist = Math.sqrt(dx * dx + dy * dy);
+      }
+    }, { passive: false });
+
+    fullscreenImg.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (e.touches.length === 1 && zoomLevel > 1) {
+        const dx = e.touches[0].clientX - lastX;
+        const dy = e.touches[0].clientY - lastY;
+        translateX += dx;
+        translateY += dy;
+        limitTranslate();
+        fullscreenImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${zoomLevel})`;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        const dx = e.touches[0].pageX - e.touches[1].pageX;
+        const dy = e.touches[0].pageY - e.touches[1].pageY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (!startDist) startDist = dist;
+        const scaleChange = dist / startDist;
+        zoomLevel = Math.min(Math.max(zoomLevel * scaleChange, minZoom), maxZoom);
+        limitTranslate();
+        fullscreenImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${zoomLevel})`;
+        startDist = dist;
+      }
+    }, { passive: false });
+
+    fullscreenImg.addEventListener('touchend', () => { startDist = 0; });
+
+    // Double click toggle zoom
+    fullscreenImg.addEventListener('dblclick', () => {
+      if (zoomLevel > 1) {
+        zoomLevel = 1; translateX = 0; translateY = 0;
+      } else {
+        zoomLevel = 2;
+      }
+      limitTranslate();
+      fullscreenImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${zoomLevel})`;
+    });
+
+
+    backFromDetail.onclick = () => {
+      showFooterButtons();
+      detailPage.classList.remove('active');
+      mainList.style.display = '';
+      currentDetailProduct = null;
+
+    };
+
+    qtyIncr.onclick = () => {
+      let n = parseInt(detailQty.textContent) || 1;
+      n++;
+      detailQty.textContent = n;
+    };
+    qtyDecr.onclick = () => {
+      let n = parseInt(detailQty.textContent) || 1;
+      n = Math.max(1, n - 1);
+      detailQty.textContent = n;
+    };
+
+    addToDetailBtn.onclick = () => {
+      if (!currentDetailProduct) return;
+      const n = parseInt(detailQty.textContent) || 1;
+      if (!cart[currentDetailProduct.id]) cart[currentDetailProduct.id] = { ...currentDetailProduct, qty: 0 };
+      cart[currentDetailProduct.id].qty += n;
+      updateCartUI();
+      showToast('Added to cart');
+    };
+
+    function openPage(page) {
+      hideFooterButtons(); // <-- ye line add karo
+      const selectedPage = document.getElementById(page + '-page');
+      selectedPage.style.display = 'block';
+
+      // Hide main list / cart drawer
+      document.getElementById('main-list').style.display = 'none';
+      document.getElementById('drawer').classList.remove('open'); // close drawer if open
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    }
+
+    function closePage(page) {
+      showFooterButtons();
+      document.getElementById(page + '-page').style.display = 'none';
+      document.getElementById('main-list').style.display = '';
+    }
+
+    // Pay Online button click
+
+    // ✅ Pay Online button click
+    document.getElementById('pay-online').onclick = () => {
+      hideFooterButtons(); // footer buttons hide karne ke liye
+
+      // 🔹 agar koi page (Privacy, About, Contact) open hai
+      const pages = ['privacy', 'about', 'contact'];
+      const isAnyPageOpen = pages.some(p => {
+        const el = document.getElementById(p + '-page');
+        return el && el.style.display === 'block';
+      });
+
+      // 🔹 agar koi page open hai ya product page active hai
+      if (
+        isAnyPageOpen ||
+        document.getElementById('product-page').classList.contains('active')
+      ) {
+        showToast('Please go to the home page first, then click Pay Online.');
+        return; // stop function here
+      }
+
+      // ✅ baki sab same
+      document.getElementById('main-list').style.display = 'none';
+      document.getElementById('drawer').classList.remove('open'); // close drawer if open
+      document.getElementById('pay-online-page').style.display = 'block';
+    };
+
+    // Back button
+    document.getElementById('back-from-pay').onclick = () => {
+      showFooterButtons();
+      document.getElementById('pay-online-page').style.display = 'none';
+      document.getElementById('main-list').style.display = '';
+    };
+    // ---------- Search & Filter ----------
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+
+      document.querySelectorAll('.categories button')
+        .forEach(b => b.classList.remove('active'));
+
+      const activeBtn = [...document.querySelectorAll('.categories button')]
+        .find(b => b.textContent.toLowerCase() === (cat === 'all' ? 'home' : cat));
+
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (cat === 'all') {
+        renderRows(products);
+      } else {
+        renderRows(products.filter(p => p.category === cat));
+      }
+    }
+
+    // page load par Home active
+    window.addEventListener('DOMContentLoaded', () => {
+      filterCategory('all');
+    });
+
+
+    function searchProducts() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const filtered = products.filter(p => p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      renderRows(filtered);
+    }
+
+    // ---------- Utility ----------
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ---------- Initial render ----------
+    renderRows();
+    updateCartUI();
+
+    const slides = document.querySelectorAll('.slide');
+    let slideIndex = 0;
+
+    // Function to show slide by index
+    function showSlide(index) {
+      slides.forEach(s => {
+        s.style.display = 'none';
+        s.classList.remove('active');
+      });
+      slideIndex = (index + slides.length) % slides.length; // wrap around
+      slides[slideIndex].style.display = 'block';
+      slides[slideIndex].classList.add('active');
+    }
+
+    // Auto-slide
+    setInterval(() => {
+      showSlide(slideIndex + 1);
+    }, 5000);
+
+    // Click → Open detail of currently visible slide
+    slides.forEach(slide => {
+      slide.style.cursor = 'pointer';
+      slide.addEventListener('click', () => {
+        const activeSlide = document.querySelector('.slide.active');
+        if (!activeSlide) return;
+        //#################################################
+        const src = activeSlide.getAttribute('src');
+        const sliderToProductMap = {
+          "assets/products/1.jpg": 1,
+        };
+        const prodId = sliderToProductMap[src];
+        if (prodId) openProductDetail(prodId);
+      });
+    });
+
+    // Next / Prev buttons
+    document.getElementById('next-slide').onclick = () => showSlide(slideIndex + 1);
+    document.getElementById('prev-slide').onclick = () => showSlide(slideIndex - 1);
+
+
+
+    // Optional: check hash for deep link
+    if (location.hash.startsWith('#product=')) {
+      const id = parseInt(location.hash.replace('#product=', ''));
+      if (!isNaN(id)) openProductDetail(id);
+    }
+
+    // sender function
+    document.getElementById('checkout-form').onsubmit = e => {
+      e.preventDefault();
+
+      if (Object.keys(cart).length === 0) {
+        alert('Your cart is empty');
+        return;
+      }
+
+      const productIDs = Object.values(cart).map(it => it.id).join(', ');
+      const productList = Object.values(cart)
+        .map(it => `${it.title} (x${it.qty})`)
+        .join(', ');
+
+      const orderData = {
+        Name: document.getElementById('name').value,
+        Father: document.getElementById('father').value,
+        Phone: document.getElementById('phone').value,
+        Country: document.getElementById('country').value,
+        City: document.getElementById('city').value,
+        Address: document.getElementById('address').value,
+        PaymentMethod: document.getElementById('payment').value,
+        Product: productList,
+        ProductIDs: productIDs,
+        Subtotal: window.lastSubtotal.toFixed(2),
+        Delivery: window.lastDelivery.toFixed(2),
+        Total: window.lastTotal.toFixed(2)
+      };
+
+      // ✅ Send to Google Sheet
+      fetch("https://script.google.com/macros/s/AKfycbxAwAUpUnUjvEJq_8gXjO5q5CxCxiWPsNZOKZ_f_Ef07D-hDsVQlhfmNbiRsCkmtnAvNQ/exec", {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(orderData)
+      });
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerText;
+
+      // ✅ Disable button
+      submitBtn.disabled = true;
+      submitBtn.innerText = '✔ Order Placed!';
+      submitBtn.style.background = 'green';
+      submitBtn.style.color = 'white';
+
+      // ✅ Success animation + sound
+      const overlay = document.getElementById('order-success');
+      const sound = document.getElementById('success-sound');
+
+      overlay.style.display = 'flex';
+      sound.currentTime = 0;
+      sound.play();
+
+      // ✅ WhatsApp message
+      const msg = `Hi! I want to buy these products:\n${productList}\n\n🆔 Product IDs: ${productIDs}\n\nمیں یہ پروڈکٹ لینا چاہتا ہوں۔`;
+      const phone = "923176050607";
+      const whatsappURL = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+
+      // ✅ Open WhatsApp (ONLY ONCE)
+      setTimeout(() => {
+        window.open(whatsappURL, "_blank");
+      }, 4000);
+
+      // ✅ Cleanup after 3 sec
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        cart = {};
+        updateCartUI();
+        e.target.reset();
+
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+        submitBtn.style.background = '';
+        submitBtn.style.color = '';
+      }, 3000);
+    };
+
+
+
+  </script>
+</body>
+
+</html>
